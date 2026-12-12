@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đề Ôn Tập Thi Học Phần 2 (Phần 1) - GDQP & AN</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-hover: #263449;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --correct-bg: rgba(16, 185, 129, 0.18);
+    --correct-border: #10b981;
+    --wrong-bg: rgba(239, 68, 68, 0.18);
+    --wrong-border: #ef4444;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+  .container { width: 100%; max-width: 820px; }
+  header { text-align: center; margin-bottom: 20px; }
+  header h1 { font-size: 1.5rem; margin-bottom: 6px; color: #e2e8f0; }
+  header p { color: var(--muted); font-size: 0.95rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; background: var(--card); padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 16px; }
+  .mode-tabs { display: flex; gap: 8px; }
+  .tab-btn { background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 6px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s; }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .stats { display: flex; gap: 14px; font-size: 0.9rem; font-weight: 600; }
+  .stat-correct { color: #34d399; }
+  .stat-wrong { color: #f87171; }
+  .action-btns { display: flex; gap: 8px; }
+  .btn-sm { background: #334155; color: #f8fafc; border: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; transition: 0.2s; }
+  .btn-sm:hover { background: #475569; }
+  .progress-bar { width: 100%; height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; margin-bottom: 20px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s ease; }
+  
+  /* Quiz Card Mode */
+  .quiz-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+  .q-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.85rem; margin-bottom: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .q-text { font-size: 1.18rem; line-height: 1.55; font-weight: 600; margin-bottom: 22px; }
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .opt-btn { text-align: left; background: #0f172a; color: var(--text); border: 2px solid var(--border); padding: 14px 18px; border-radius: 12px; font-size: 1rem; line-height: 1.45; cursor: pointer; transition: all 0.18s ease; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--card-hover); }
+  .opt-btn:disabled { cursor: default; }
+  .opt-btn.correct { background: var(--correct-bg); border-color: var(--correct-border); color: #ecfdf5; }
+  .opt-btn.wrong { background: var(--wrong-bg); border-color: var(--wrong-border); color: #fef2f2; }
+  .badge { font-size: 0.8rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+  .badge-correct { background: #10b981; color: #064e3b; }
+  .badge-wrong { background: #ef4444; color: #fff; }
+  .feedback { margin-top: 18px; padding: 12px 16px; border-radius: 10px; font-weight: 600; display: none; }
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--correct-bg); color: #34d399; border: 1px solid var(--correct-border); }
+  .feedback.err { background: var(--wrong-bg); color: #f87171; border: 1px solid var(--wrong-border); }
+  .nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; gap: 10px; }
+  .nav-btn { background: var(--primary); color: #fff; border: none; padding: 10px 20px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.95rem; }
+  .nav-btn:hover { background: var(--primary-hover); }
+  .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .jump-select { background: #0f172a; color: var(--text); border: 1px solid var(--border); padding: 9px 12px; border-radius: 10px; font-size: 0.9rem; }
+
+  /* List All Mode */
+  .list-container { display: none; flex-direction: column; gap: 18px; }
+  .list-container.active { display: flex; }
+  .quiz-card.hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Đề Ôn Tập Thi Học Phần 2 (Phần 1) - GDQP & AN</h1>
+    <p>Phòng chống chiến lược 'Diễn biến hòa bình', Bạo loạn lật đổ & Vấn đề Dân tộc, Tôn giáo</p>
+  </header>
+
+  <div class="controls">
+    <div class="mode-tabs">
+      <button class="tab-btn active" id="tabSingle" onclick="setMode('single')">Từng câu (Quizlet)</button>
+      <button class="tab-btn" id="tabAll" onclick="setMode('all')">Danh sách tất cả</button>
+    </div>
+    <div class="stats">
+      <span class="stat-correct">Đúng: <span id="scoreRight">0</span></span>
+      <span class="stat-wrong">Sai: <span id="scoreWrong">0</span></span>
+      <span>Đã làm: <span id="scoreDone">0</span>/<span id="totalQ">0</span></span>
+    </div>
+    <div class="action-btns">
+      <button class="btn-sm" onclick="shuffleQuestions()">Trộn câu</button>
+      <button class="btn-sm" onclick="resetQuiz()">Làm lại</button>
+    </div>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+  <!-- Single Card View -->
+  <div class="quiz-card" id="singleView">
+    <div class="q-meta">
+      <span id="qCounter">Câu 1 / 10</span>
+      <span id="qStatus">Chưa trả lời</span>
+    </div>
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="optContainer"></div>
+    <div class="feedback" id="feedbackBox"></div>
+    <div class="nav-row">
+      <button class="nav-btn" id="prevBtn" onclick="prevQ()">← Câu trước</button>
+      <select class="jump-select" id="jumpSelect" onchange="jumpTo(this.value)"></select>
+      <button class="nav-btn" id="nextBtn" onclick="nextQ()">Câu tiếp →</button>
+    </div>
+  </div>
+
+  <!-- All Questions List View -->
+  <div class="list-container" id="allView"></div>
+</div>
+
+<script>
+const RAW_DATA = [{"q": "Câu 1: Lực lượng nào tiến hành bạo loạn lật đổ?", "opts": ["A) Lực lượng phản động hay lực lượng ly khai, đối lập trong nước hoặc cấu kết với nước ngoài", "B) Chủ nghĩa đế quốc và các thế lực phản động tiến hành", "C) Lực lượng lực lượng ly khai, đối lập trong nước hoặc cấu kết với nước ngoài", "D) Lực lượng phản động nước ngoài hay lực lượng ly khai, đối lập trong nước hoặc cấu kết với bất mãn"], "ans": 0}, {"q": "Câu 2: Mục đích bạo loạn lật đổ là gì?", "opts": ["A) Nhằm gây rối loạn an ninh chính trị, trật tự an toàn xã hội hoặc lật đổ chính quyền ở địa phương hay Trung ương", "B) Nhằm xảy ra bạo loạn lật đổ có thể ở nhiều nơi, nhiều vùng của đất nước", "C) Xóa bỏ chế độ xã hội chủ nghĩa ở Việt Nam chuyển hóa sang chế độ tư bản chủ nghĩa, lệ thuộc phương Tây", "D) Dùng quân sự để răn đe và sẵn sàng can thiệp khi có điều kiện, thời cơ"], "ans": 0}, {"q": "Câu 3: Hình thức bạo loạn lật đổ?", "opts": ["A) Bạo loạn quân sự, bạo loạn vũ trang hoặc bạo loạn chính trị kết hợp với vũ trang", "B) Bạo loạn vũ trang hoặc bạo loạn chính trị kết hợp với vũ trang", "C) Bạo loạn chính trị, bạo loạn vũ trang, bạo loạn chính trị kết hợp với vũ trang", "D) Bạo loạn vũ lực, bạo loạn vũ trang hoặc bạo loạn chính trị kết hợp với vũ trang"], "ans": 2}, {"q": "Câu 4: Một trong những mục tiêu của chiến lược “Diễn biến hòa bình” chống phá Việt Nam?", "opts": ["A) Xóa bỏ vai trò, sức mạnh của nhân dân Việt Nam", "B) Xóa bỏ vai trò lãnh đạo của Đảng Cộng sản Việt Nam", "C) Xóa bỏ vai trò tổ chức của Quân đội nhân dân Việt Nam", "D) Xóa bỏ vai trò quản lý của Công an nhân dân Việt Nam"], "ans": 1}, {"q": "Câu 5: Một trong những mục tiêu của chiến lược “Diễn biến hòa bình” chống phá Việt Nam?", "opts": ["A) Chuyển hóa Việt Nam sang chế độ chủ nghĩa đế quốc, lệ thuộc phương Tây", "B) Xóa bỏ chế độ xã hội chủ nghĩa ở Việt Nam chuyển hóa sang chế độ tư bản chủ nghĩa, lệ thuộc phương Tây", "C) Xóa bỏ chế độ xã hội chủ nghĩa ở Việt Nam chuyển hóa sang chế độ chủ nghĩa cộng sản", "D) Chuyển hóa Việt Nam sang chế độ phong kiến, lệ thuộc phương Tây"], "ans": 1}, {"q": "Câu 6: Một trong những nội dung chủ yếu của chiến lược “Diễn biến hòa bình ” chống phá Việt Nam?", "opts": ["A) Xóa bỏ vai trò quản lý của Quân đội nhân dân Việt Nam", "B) Chia rẽ tình đoàn kết hữu nghị giữa Việt Nam với Lào, Campuchia, Trung Quốc", "C) Phủ nhận vai trò lãnh đạo của Đảng trong lĩnh vực quốc phòng, an ninh và đối với lực lượng vũ trang", "D) Chống phá về chính trị tư tưởng, văn hóa"], "ans": 3}, {"q": "Câu 7: Một trong những nội dung chống phá trên lĩnh vực tư tưởng, văn hóa trong chiến lược “Diễn biến hoà bình” của các thế lực thù địch đối với cách mạng Việt Nam?", "opts": ["A) Xoá bỏ hệ tư tưởng của Nhà nước xã hội chủ nghĩa.", "B) Xoá bỏ nền tảng chủ nghĩa Mác- Lênin, tư tưởng Hồ Chí Minh.", "C) Xoá bỏ vai trò quản lý điều hành của Nhà nước xã hội chủ nghĩa.", "D) Xoá bỏ vai trò lãnh đạo của các tổ chức chính trị xã hội."], "ans": 1}, {"q": "Câu 8: Một trong những nội dung chống phá trên lĩnh vực tư tưởng, văn hóa trong chiến lược “Diễn biến hoà bình” của các thế lực thù địch đối với cách mạng Việt Nam?", "opts": ["A) Kích động đòi thực hiện chế độ “đa nguyên chính trị, đa Đảng đối lập”", "B) Từng bước làm mất vai trò chủ đạo của thành phần kinh tế nhà nước", "C) Dùng ngoại giao thân thiện để hỗ trợ, hậu thuẫn, thông qua các tổ chức phi chính phủ để tiếp cận", "D) Phủ nhận, thay đổi vai trò lãnh đạo của Đảng trong lĩnh vực quốc phòng, an ninh và đối với lực lượng vũ trang"], "ans": 0}, {"q": "Câu 9: Một trong những nội dung chống phá trên lĩnh vực quốc phòng, an ninh trong chiến lược “Diễn biến hoà bình” của các thế lực thù địch đối với cách mạng Việt Nam?", "opts": ["A) Kích động lôi kéo Quân đội, Công an, mua chuộc quân nhân, sĩ quan", "B) Tìm mọi cách hạ thấp uy tín, vai trò, trách nhiệm của Việt Nam trên trường quốc tế", "C) Tìm mọi cách “Phi chính trị hóa”, làm cho Quân đội, Công an xa rời mục tiêu chiến đấu.", "D) Xoá bỏ nền tảng chủ nghĩa Mác- Lênin, tư tưởng Hồ Chí Minh, đường lối của đảng"], "ans": 2}, {"q": "Câu 10: Một trong những nội dung chống phá trên lĩnh vực ngoại giao trong chiến lược “Diễn biến hoà bình” của các thế lực thù địch đối với cách mạng Việt Nam?", "opts": ["A) Tìm mọi cách hạ thấp uy tín của Việt Nam trên trường quốc tế", "B) Chia rẽ mối đoàn kết với các nước láng giềng, trong khu vực", "C) Thông qua mạng xã hội đẩy mạnh xâm nhập, tác động, phá hoại vai trò, uy tín của Việt Nam", "D) Xoá bỏ vai trò quản lý điều hành của Nhà nước xã hội chủ nghĩa."], "ans": 0}, {"q": "Câu 11: Một trong những nội dung chống phá trên lĩnh vực ngoại giao trong chiến lược “Diễn biến hoà bình” của các thế lực thù địch đối với cách mạng Việt Nam?", "opts": ["A) Chia rẽ tình đoàn kết hữu nghị giữa Việt Nam với Lào, Campuchia, Trung Quốc và các nước xã hội chủ nghĩa", "B) Làm mất uy tín, vai trò Việt Nam ở trong khu vực, quốc tế, trong các tổ chức, ngoài xã hội, trên internet", "C) Thông qua Internet, mạng xã hội đẩy mạnh xâm nhập, tác động, phá hoại vai trò, trách nhiệm, uy tín của Việt Nam", "D) Tiến hành hạ thấp uy tín, vai trò, trách nhiệm của Việt Nam trên trường quốc tế"], "ans": 1}, {"q": "Câu 12: Một trong những thủ đoạn mới trong chiến lược “Diễn biến hòa bình”, bạo loạn lật đổ của các thế lực thù địch chống phá cách mạng Việt Nam hiện nay?", "opts": ["A) Thâm nhập, cài cắm gián điệp vào bộ máy chính quyền", "B) Dùng lực lượng phản động bên trong, bên ngoài can thiệp quân sự", "C) Điều chỉnh chính sách đối ngoại theo hướng tăng cường hợp tác nhiều mặt để thâm nhập, thúc đẩy quá trình “tự diễn biến”, “tự chuyển hóa”", "D) Công khai đập phá trụ sở các cơ quan Nhà nước"], "ans": 2}, {"q": "Câu 13: Một trong những thủ đoạn mới trong chiến lược “Diễn biến hòa bình”, bạo loạn lật đổ của các thế lực thù địch chống phá cách mạng Việt Nam hiện nay?", "opts": ["A) Tiến hành hạ thấp uy tín, vai trò, trách nhiệm của Việt Nam trên trường quốc tế, trong khu vực", "B) Dùng tiền bạc mua chuộc, lôi kéo sinh viên", "C) Tăng cường thúc đẩy hoạt động \"xã hội dân sự\" tại Việt Nam để tạo \"kênh phản biện\" công khai chống lại các chủ trương, chính sách của Đảng, Nhà nước", "D) Chống phá về chính trị tư tưởng, văn hóa làm khâu đột phá, then chốt quyết định"], "ans": 2}, {"q": "Câu 14: Một trong những thủ đoạn mới trong chiến lược “Diễn biến hòa bình”, bạo loạn lật đổ của các thế lực thù địch chống phá cách mạng Việt Nam hiện nay?", "opts": ["A) Thông qua Internet, mạng xã hội đẩy mạnh xâm nhập, tác động, hướng lái truyền thông Việt Nam", "B) Thành lập nhiều nhóm phản động công khai chống phá chính quyền", "C) Từng bước làm phai mờ bản chất giai cấp tư sản của Quân đội, Công an", "D) Du nhập những sản phẩm văn hóa đồi trụy để chống phá về chính trị tư tưởng, văn hóa làm khâu đột phá, then chốt quyết định"], "ans": 0}, {"q": "Câu 15: Một trong những thủ đoạn mới trong chiến lược “Diễn biến hòa bình”, bạo loạn lật đổ của các thế lực thù địch chống phá cách mạng Việt Nam hiện nay?", "opts": ["A) Thành lập nhiều nhóm phản động công khai chống phá chính quyền", "B) Tích cực “đầu tư, kích cầu” trên lĩnh vực giáo dục, đào tạo để \"chuyển hóa\" thế hệ trẻ Việt Nam", "C) Xoá bỏ vai trò quản lý điều hành của Nhà nước xã hội chủ nghĩa.", "D) Gây ra bạo loạn quân sự, bạo loạn vũ trang hoặc bạo loạn chính trị kết hợp với vũ trang"], "ans": 1}, {"q": "Câu 16: Một trong những quan điểm chỉ đạo của Đảng, Nhà nước về phòng chống “Diễn biến hòa bình”, bạo loạn lật đổ?", "opts": ["A) Giữ vững sự ổn định chính trị của đất nước, sự lãnh đạo, vai trò cầm quyền của Đảng đối với toàn xã hội", "B) Làm tốt công tác giáo dục chính trị, tư tưởng cho đội ngũ cán bộ, viên chức Nhà nước và các ngành, các cấp", "C) Chống “DBHB” là cấp bách, hàng đầu trong các nhiệm vụ quốc phòng-an ninh hiện nay để bảo vệ vững chắc Tổ quốc XHCN", "D) Nâng cao nhận thức về âm mưu, thủ đoạn của các thế lực thù địch, nắm chắc mọi diễn biến không để bị động và bất ngờ"], "ans": 2}, {"q": "Câu 17: Một trong những quan điểm chỉ đạo của Đảng, Nhà nước về phòng chống “Diễn biến hòa bình”, bạo loạn lật đổ?", "opts": ["A) Giữ vững sự lãnh đạo, vai trò cầm quyền của Đảng đối với toàn xã hội, đối với quân đội", "B) Phát huy sức mạnh tổng hợp của khối đại đoàn kết dân tộc của cả hệ thống chính trị, dưới sự lãnh đạo của Đảng trong đấu tranh chống “DBHB”", "C) Hoàn thiện hệ thống pháp luật, cơ chế chính sách, sàng lọc, lựa chọn người có đủ phẩm chất và năng lực đáp ứng yêu cầu", "D) Chủ động, khôn khéo xử lý tình huống và giải quyết hậu quả khi có bạo loạn xảy ra"], "ans": 1}, {"q": "Câu 18: Một trong những phương châm tiến hành phòng chống “Diễn biến hòa bình”, bạo loạn lật đổ?", "opts": ["A) Giữ vững ổn định từ bên trong, chủ động phòng ngừa", "B) Làm tốt công tác giáo dục chính trị, tư tưởng cho đội ngũ cán bộ, viên chức Nhà nước", "C) Tranh thủ sự ủng hộ của nhân dân thế giới, kịp thời làm thất bại âm mưu, thủ đoạn chống phá của kẻ thù đối với Việt Nam", "D) Phát huy sức mạnh tổng hợp của khối đại đoàn kết dân tộc của cả hệ thống chính trị"], "ans": 0}, {"q": "Câu 19: Một trong những phương châm tiến hành phòng chống “Diễn biến hòa bình”, bạo loạn lật đổ?", "opts": ["A) Xây dựng tiềm lực vững mạnh của đất nước, tranh thủ sự ủng hộ của nhân dân trong nước và quốc tế, kịp thời làm thất bại âm mưu, thủ đoạn chống phá của kẻ thù đối với Việt Nam", "B) Giữ vững từ bên trong là giữ vững sự ổn định chính trị của đất nước", "C) Chú trọng làm tốt công tác nghiên cứu, dự báo chiến lược, nhất là những nghiên cứu mang tính tổng thể, dài hơi trong quan hệ với các nước lớn", "D) Đẩy lùi tệ quan liêu, tham nhũng, tiêu cực trong xã hội, giữ vững định hướng XHCN trên các lĩnh vực"], "ans": 1}, {"q": "Câu 20: Một trong những giải pháp phòng chống “Diễn biến hòa bình”, bạo loạn lật đổ ở Việt Nam hiện nay?", "opts": ["A) Đẩy lùi tệ quan liêu, tham nhũng, tiêu cực trong xã hội, giữ vững định hướng XHCN trên các lĩnh vực, chống nguy cơ tụt hậu về kinh tế", "B) Nâng cao sự nghiệp công nghiệp hóa, hiện đại hóa đất nước và chăm lo nâng cao đời sống vật chất", "C) Làm tốt công tác giáo dục chính trị, tư tưởng cho đội ngũ cán bộ, viên chức Nhà nước và các ngành, các cấp", "D) Chủ động, kiên quyết, khôn khéo xử lý tình huống và giải quyết hậu quả khi có bạo loạn xảy ra"], "ans": 0}, {"q": "Câu 21: Một trong những giải pháp phòng chống “Diễn biến hòa bình”, bạo loạn lật đổ ở Việt Nam hiện nay?", "opts": ["A) Phát huy sức mạnh tổng hợp của khối đại đoàn kết dân tộc của cả hệ thống chính trị, dưới sự lãnh đạo của Đảng", "B) Nâng cao nhận thức về âm mưu, thủ đoạn của các thế lực thù địch, nắm chắc mọi diễn biến không để bị động và bất ngờ", "C) Đẩy mạnh hơn nữa sự nghiệp công nghiệp hóa, hiện đại hóa đất nước và nâng cao đời sống vật chất cho nhân dân", "D) Kiên quyết, khôn khéo xử lý tình huống và giải quyết hậu quả khi có bạo loạn xảy ra"], "ans": 1}, {"q": "Câu 22: Một trong những giải pháp phòng chống “Diễn biến hòa bình”, bạo loạn lật đổ ở Việt Nam hiện nay?", "opts": ["A) Giữ vững sự ổn định chính trị của đất nước, trật tự xã hội", "B) Chăm lo nâng cao đời sống vật chất, tinh thần cho quân nhân", "C) Xây dựng ý thức bảo vệ Tổ quốc cho toàn dân", "D) Chủ động, kiên quyết, khôn khéo xử lý tình huống và giải quyết hậu quả"], "ans": 2}, {"q": "Câu 23: Một trong những giải pháp phòng chống “Diễn biến hòa bình”, bạo loạn lật đổ ở Việt Nam hiện nay?", "opts": ["A) Giữ vững sự lãnh đạo, vai trò cầm quyền của Đảng đối với toàn xã hội", "B) Nâng cao sự nghiệp công nghiệp hóa đất nước, các ngành công nghiệp", "C) Làm tốt công tác giáo dục chính trị, tư tưởng cho đội ngũ cán bộ, viên chức", "D) Xây dựng cơ sở chính trị- xã hội vững mạnh về mọi mặt"], "ans": 3}, {"q": "Câu 24: Một trong những giải pháp phòng chống “Diễn biến hòa bình”, bạo loạn lật đổ ở Việt Nam hiện nay?", "opts": ["A) Giữ vững sự ổn định chính trị của đất nước", "B) Nâng cao sự nghiệp công nghiệp hóa, hiện đại hóa đất nước", "C) Chăm lo xây dựng lực lượng vũ trang ở địa phương vững mạnh", "D) Làm tốt công tác giáo dục chính trị, tư tưởng cho đội ngũ cán bộ, viên chức Nhà nước"], "ans": 2}, {"q": "Câu 25: Một trong những giải pháp phòng chống “Diễn biến hòa bình”, bạo loạn lật đổ ở Việt Nam hiện nay?", "opts": ["A) Giữ vững sự ổn định chính trị từ bên trong của đất nước, sự lãnh đạo, vai trò cầm quyền của Đảng đối với toàn xã hội", "B) Đẩy mạnh sự nghiệp công nghiệp hóa, hiện đại hóa đất nước và chăm lo nâng cao đời sống vật chất, tinh thần cho nhân dân lao động", "C) Làm tốt công tác giáo dục chính trị, tư tưởng cho đội ngũ cán bộ, viên chức Nhà nước và các ngành, các cấp", "D) Chủ động, kiên quyết, khôn khéo xử lý tình huống và giải quyết hậu quả khi có bạo loạn xảy ra"], "ans": 1}, {"q": "Câu 26: Chủ nghĩa đế quốc coi chiến lược “Diễn biến hòa bình” là gì?", "opts": ["A) Là chiến lược chủ yếu", "B) Là chiến lược cơ bản", "C) Là chiến lược lâu dài", "D) Là chiến lược trước mắt"], "ans": 1}, {"q": "Câu 27: Một trong những đặc điểm tình hình quan hệ dân tộc trên thế giới?", "opts": ["A) Toàn cầu hóa và các vấn đề toàn cầu làm cho sự hiểu biết lẫn nhau giữa các dân tộc tăng lên, thúc đẩy xu thế khu vực hóa", "B) Toàn cầu hóa làm cho các dân tộc hiểu biết lẫn nhau giữa tăng lên, thúc đẩy xu thế khu vực hóa", "C) Vấn đề toàn cầu làm cho tác động lẫn nhau giữa các dân tộc tăng lên", "D) Quan hệ dân tộc, sắc tộc vẫn diễn ra giao lưu ở khu vực"], "ans": 0}, {"q": "Câu 28: Một trong những đặc điểm tình hình quan hệ dân tộc trên thế giới?", "opts": ["A) Quan hệ dân tộc, sắc tộc diễn ra hết sức bình thường, nóng bỏng ở khu vực quốc gia và quốc tế", "B) Quan hệ dân tộc, sắc tộc hiện nay trên thế giới vẫn diễn ra hết sức phức tạp, nóng bỏng ở khu vực quốc gia và quốc tế", "C) Quan hệ dân tộc, sắc tộc hiện nay trên thế giới vẫn diễn ra bình thường hóa", "D) Toàn cầu hóa, quốc tế hóa và các vấn đề toàn cầu làm cho sự hiểu biết lẫn nhau giữa các dân tộc tăng lên"], "ans": 3}, {"q": "Câu 29: Một trong những quan điểm của chủ nghĩa Mác – Lênin về vấn đề dân tộc?", "opts": ["A) Các dân tộc hoàn toàn bình đẳng, đoàn kết, cùng chung sống theo từng khu vực", "B) Vấn đề dân tộc là vấn đề cần giải quyết giữa các dân tộc diễn ra trên mọi lĩnh vực của đời sống xã hội", "C) Vấn đề dân tộc là những nội dung nảy sinh trong quan hệ giữa các dân tộc diễn ra trên mọi lĩnh vực của đời sống xã hội", "D) Độc lập dân tộc là quyền thiêng liêng nhất của các dân tộc, không ai có quyền xâm phạm"], "ans": 2}, {"q": "Câu 30: Một trong những quan điểm của chủ nghĩa Mác – Lênin về vấn đề dân tộc?", "opts": ["A) Vấn đề dân tộc còn tồn tại loài người", "B) Vấn đề dân tộc còn tồn tại lâu dài trong xã hội loài người", "C) Vấn đề dân tộc còn tồn tại song song trong xã hội phong kiến", "D) Độc lập dân tộc là quyền thiêng liêng nhất của các dân tộc, không ai có quyền xâm phạm"], "ans": 1}, {"q": "Câu 31: Một trong những quan điểm của chủ nghĩa Mác – Lênin về vấn đề dân tộc?", "opts": ["A) Vấn đề dân tộc là vấn đề chiến lược của cách mạng xã hội chủ nghĩa", "B) Vấn đề dân tộc là vấn đề chiến lược của xã hội tư bản", "C) Vấn đề dân tộc còn tồn tại song song trong xã hội phong kiến", "D) Quan hệ dân tộc, sắc tộc diễn ra hết sức bình thường, nóng bỏng ở khu vực quốc gia và quốc tế"], "ans": 0}, {"q": "Câu 32: Giải quyết vấn đề dân tộc theo quan điểm của V.I. Lênin?", "opts": ["A) Các dân tộc hợp tác, các dân tộc được quyền tự quyết, liên hiệp công nhân tất cả các dân tộc", "B) Các dân tộc hoàn toàn bình đẳng, các dân tộc được quyền tự quyết, liên hiệp công nhân tất cả các dân tộc", "C) Các dân tộc hoàn toàn bình đẳng, các dân tộc được quyền tự tự chủ, tự lực, tự cường", "D) Các dân tộc hoàn toàn bình đẳng, các dân tộc được quyền tự tự chủ, tự lực, liên hiệp công nhân tất cả các dân tộc"], "ans": 1}, {"q": "Câu 33: Giải quyết vấn đề dân tộc trong tư tưởng Hồ Chí Minh?", "opts": ["A) Các dân tộc ở Việt Nam có qui mô dân số và trình độ phát triển kinh tế- xã hội không đều nhau", "B) Không ai có quyền xâm phạm, thể hiện quyền làm chủ của nhân dân đối với đất nước", "C) Phải kiên quyết giành độc lập dân tộc, giải phóng dân tộc đem lại tự do, hạnh phúc cho nhân dân", "D) Cách mạng Việt Nam là một bộ phận của cách mạng thế giới"], "ans": 1}, {"q": "Câu 34: Một trong những đặc điểm các dân tộc Việt Nam?", "opts": ["A) Các dân tộc ở Việt Nam có tinh thần đoàn kết chống giặc ngoại xâm, xây dựng đất nước", "B) Các dân tộc Việt Nam có tinh thần đoàn kết gắn bó xây dựng quốc gia dân tộc thống nhất.", "C) Cùng cố mối quan hệ tốt đẹp giữa dân tộc Việt Nam với các dân tộc trên thế giới", "D) Các dân tộc ở Việt Nam có qui mô dân số, kinh tế- xã hội đều nhau"], "ans": 1}, {"q": "Câu 35: Một trong những đặc điểm các dân tộc Việt Nam?", "opts": ["A) Các dân tộc ở Việt Nam được quyền tự quyết, chung sống hòa bình, hữu nghị", "B) Mỗi dân tộc ở Việt Nam đều có sắc thái văn hóa riêng, góp phần làm nên sự đa dạng, phong phú, thống nhất của văn hóa Việt Nam", "C) Vấn đề dân tộc là vấn đề cần giải quyết giữa các dân tộc diễn ra trên mọi lĩnh vực của đời sống xã hội", "D) Các dân tộc có tinh thần tương thân, tương ái, đoàn kết chống giặc ngoại xâm, xây dựng đất nước"], "ans": 1}, {"q": "Câu 36: Một trong những quan điểm giải quyết vấn đề dân tộc của Đảng, Nhà nước ta hiện nay?", "opts": ["A) Củng cố mối quan hệ tốt đẹp giữa dân tộc Việt Nam với các dân tộc trên thế giới", "B) Các dân tộc ở Việt Nam được quyền tự quyết, chung sống hòa bình, hữu nghị", "C) Vấn đề dân tộc và đoàn kết các dân tộc có vị trí chiến lược lâu dài trong sự nghiệp cách mạng nước ta hiện nay", "D) Các dân tộc Việt Nam có tinh thần đoàn kết gắn bó xây dựng quốc gia dân tộc thống nhất"], "ans": 2}, {"q": "Câu 37: Một trong những đặc điểm giải quyết vấn đề dân tộc của Đảng, Nhà nước ta hiện nay?", "opts": ["A) Củng cố mối quan hệ tốt đẹp giữa dân tộc Việt Nam với các dân tộc trên thế giới", "B) Vấn đề dân tộc là vấn đề cần giải quyết giữa các dân tộc diễn ra trên mọi lĩnh vực của đời sống xã hội", "C) Phát triển toàn diện chính trị, kinh tế, văn hóa, xã hội, an ninh- quốc phòng trên địa bàn dân tộc và miền núi", "D) Các dân tộc Việt Nam có tinh thần đoàn kết gắn bó xây dựng quốc gia dân tộc thống nhất"], "ans": 2}, {"q": "Câu 38: Tôn giáo là gì?", "opts": ["A) Là một hình thái ý thức xã hội, phản ánh hiện thực khách quan, theo quan niệm hoang đường, ảo tưởng phù hợp với tâm lý, hành vi của con người", "B) Là một trạng thái nhận thức xã hội, phản ánh hiện thực khách quan, theo quan niệm hoang đường, ảo tưởng phù hợp với tâm lý của con người", "C) Là hiện tượng xã hội tiêu cực, phải kiên quyết bài trừ, nhằm lành mạnh hóa đời sống tinh thần xã hội", "D) Là nhận thức con người còn hạn hẹp, mơ hồ về tự nhiên, xã hội, đồng thời quá trình nhận thức"], "ans": 0}, {"q": "Câu 39: Một trong những nguồn gốc của tôn giáo?", "opts": ["A) Nguồn gốc xã hội", "B) Nguồn gốc kinh tế - xã hội", "C) Nguồn gốc tình cảm", "D) Nguồn gốc nhân dân"], "ans": 1}, {"q": "Câu 40: Một trong những nguồn gốc của tôn giáo?", "opts": ["A) Nguồn gốc mê tín", "B) Nguồn gốc nhận thức", "C) Nguồn gốc xã hội", "D) Nguồn gốc văn hóa"], "ans": 1}, {"q": "Câu 41: Một trong những nguồn gốc của tôn giáo?", "opts": ["A) Nguồn gốc tâm linh", "B) Nguồn gốc tâm lý", "C) Nguồn gốc tình cảm", "D) Nguồn gốc ý thức"], "ans": 1}, {"q": "Câu 42: Một trong những tính chất của tôn giáo?", "opts": ["A) Tính cách mạng", "B) Tính lịch sử", "C) Tính xã hội", "D) Tính nhân dân"], "ans": 1}, {"q": "Câu 43: Một trong những tính chất của tôn giáo?", "opts": ["A) Tính dân chủ", "B) Tính quần chúng", "C) Tính tâm lý", "D) Tính tình cảm"], "ans": 1}, {"q": "Câu 44: Một trong những tính chất của tôn giáo?", "opts": ["A) Tính nhân quyền", "B) Tính chính trị", "C) Tính tín ngưỡng", "D) Tính dân chủ"], "ans": 1}, {"q": "Câu 45: Quan điểm của Chủ nghĩa Mác – Lê nin về giải quyết vấn đề tôn giáo trong cách mạng xã hội chủ nghĩa?", "opts": ["A) Giải quyết vấn đề tôn giáo phải gắn với quá trình cải tạo xã hội cũ, xây dựng xã hội mới", "B) Tôn giáo còn là một tác nhân quan trọng tạo nên xung đột ở nhiều nơi trên thế giới", "C) Phải kiên quyết giành độc lập dân tộc, giải phóng dân tộc đem lại tự do, hạnh phúc cho nhân dân", "D) Tôn giáo ra đời, phát triển và tồn tại trong những điều kiện kinh tế - xã hội nhất định"], "ans": 0}, {"q": "Câu 46: Chính sách tôn giáo của Đảng và Nhà nước ta hiện nay?", "opts": ["A) Mọi tín đồ đều có quyền tự do hành đạo hợp pháp theo quy định của pháp luật", "B) Xây dựng khối đại đoàn kết dân tộc, bằng cách chia rẽ các dân tộc, các tôn giáo với nhau", "C) Tạo dựng các tổ chức phản động trong các dân tộc thiểu số, các tôn giáo để tiếp tục chống phá cách mạng Việt Nam", "D) Hướng dẫn các tôn giáo thực hiện quan hệ đối ngoại phù hợp với đường lối đối ngoại của Đảng và Nhà nước"], "ans": 3}, {"q": "Câu 47: Một trong những âm mưu lợi dụng vấn đề dân tộc, tôn giáo chống phá cách mạng Việt Nam của các thế lực thù địch?", "opts": ["A) Trực tiếp phá hoại làm suy yếu khối đại đoàn kết dân tộc bằng cách chia rẽ các dân tộc, các tôn giáo với nhau, giữa đồng bào tôn giáo và đồng bào không tôn giáo", "B) Đẩy mạnh phong trào thi đua yêu nước, xây dựng cuộc sống tốt đời, đẹp đạo trong quần chúng, tín đồ, chức sắc, nhà tu hành ở cơ sở", "C) Tăng cường thông tin tuyên truyền về chính sách tôn giáo của Đảng và Nhà nước", "D) Các tôn giáo thực hiện quan hệ đối ngoại phù hợp với đường lối đối ngoại của Đảng và Nhà nước"], "ans": 0}];
+let questions = RAW_DATA.map((item, idx) => ({ ...item, id: idx, userChoice: null }));
+let currentIndex = 0;
+let mode = 'single';
+
+function updateStats() {
+  let right = 0, wrong = 0, done = 0;
+  questions.forEach(q => {
+    if (q.userChoice !== null) {
+      done++;
+      if (q.userChoice === q.ans) right++;
+      else wrong++;
+    }
+  });
+  document.getElementById('scoreRight').textContent = right;
+  document.getElementById('scoreWrong').textContent = wrong;
+  document.getElementById('scoreDone').textContent = done;
+  document.getElementById('totalQ').textContent = questions.length;
+  document.getElementById('progressFill').style.width = ((done / questions.length) * 100) + '%';
+}
+
+function renderJumpSelect() {
+  const sel = document.getElementById('jumpSelect');
+  sel.innerHTML = '';
+  questions.forEach((q, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    let mark = '';
+    if (q.userChoice !== null) mark = q.userChoice === q.ans ? ' ✓' : ' ✗';
+    opt.textContent = `Câu ${i + 1}${mark}`;
+    if (i === currentIndex) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function renderSingle() {
+  const q = questions[currentIndex];
+  document.getElementById('qCounter').textContent = `Câu ${currentIndex + 1} / ${questions.length}`;
+  const statusEl = document.getElementById('qStatus');
+  if (q.userChoice === null) {
+    statusEl.textContent = 'Chưa trả lời';
+    statusEl.style.color = '#94a3b8';
+  } else if (q.userChoice === q.ans) {
+    statusEl.textContent = '✓ Chính xác';
+    statusEl.style.color = '#34d399';
+  } else {
+    statusEl.textContent = '✗ Sai rồi';
+    statusEl.style.color = '#f87171';
+  }
+
+  document.getElementById('qText').textContent = q.q;
+  const optContainer = document.getElementById('optContainer');
+  optContainer.innerHTML = '';
+
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback';
+  fb.textContent = '';
+
+  q.opts.forEach((optText, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    const spanText = document.createElement('span');
+    spanText.textContent = optText;
+    btn.appendChild(spanText);
+
+    if (q.userChoice !== null) {
+      btn.disabled = true;
+      if (idx === q.ans) {
+        btn.classList.add('correct');
+        const b = document.createElement('span');
+        b.className = 'badge badge-correct';
+        b.textContent = 'Đáp án đúng';
+        btn.appendChild(b);
+      } else if (idx === q.userChoice) {
+        btn.classList.add('wrong');
+        const b = document.createElement('span');
+        b.className = 'badge badge-wrong';
+        b.textContent = 'Bạn chọn (Sai)';
+        btn.appendChild(b);
+      }
+    } else {
+      btn.onclick = () => selectOption(currentIndex, idx);
+    }
+    optContainer.appendChild(btn);
+  });
+
+  if (q.userChoice !== null) {
+    fb.classList.add('show');
+    if (q.userChoice === q.ans) {
+      fb.classList.add('ok');
+      fb.textContent = 'Chính xác! Bạn đã chọn đúng đáp án.';
+    } else {
+      fb.classList.add('err');
+      fb.textContent = `Sai rồi! Đáp án đúng là: ${q.opts[q.ans]}`;
+    }
+  }
+
+  document.getElementById('prevBtn').disabled = currentIndex === 0;
+  document.getElementById('nextBtn').disabled = currentIndex === questions.length - 1;
+  renderJumpSelect();
+  updateStats();
+}
+
+function renderAll() {
+  const allView = document.getElementById('allView');
+  allView.innerHTML = '';
+  questions.forEach((q, qIdx) => {
+    const card = document.createElement('div');
+    card.className = 'quiz-card';
+    card.id = `card-${qIdx}`;
+
+    const meta = document.createElement('div');
+    meta.className = 'q-meta';
+    meta.innerHTML = `<span>Thẻ ${qIdx + 1} / ${questions.length}</span><span>${q.userChoice === null ? 'Chưa chọn' : (q.userChoice === q.ans ? '✓ Đúng' : '✗ Sai')}</span>`;
+    card.appendChild(meta);
+
+    const qText = document.createElement('div');
+    qText.className = 'q-text';
+    qText.textContent = q.q;
+    card.appendChild(qText);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'options';
+
+    q.opts.forEach((optText, oIdx) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      const s = document.createElement('span');
+      s.textContent = optText;
+      btn.appendChild(s);
+
+      if (q.userChoice !== null) {
+        btn.disabled = true;
+        if (oIdx === q.ans) {
+          btn.classList.add('correct');
+          const b = document.createElement('span');
+          b.className = 'badge badge-correct';
+          b.textContent = 'Đúng';
+          btn.appendChild(b);
+        } else if (oIdx === q.userChoice) {
+          btn.classList.add('wrong');
+          const b = document.createElement('span');
+          b.className = 'badge badge-wrong';
+          b.textContent = 'Sai';
+          btn.appendChild(b);
+        }
+      } else {
+        btn.onclick = () => {
+          selectOption(qIdx, oIdx);
+        };
+      }
+      optsDiv.appendChild(btn);
+    });
+
+    card.appendChild(optsDiv);
+    allView.appendChild(card);
+  });
+  updateStats();
+}
+
+function selectOption(qIdx, optIdx) {
+  questions[qIdx].userChoice = optIdx;
+  if (mode === 'single') {
+    renderSingle();
+  } else {
+    renderAll();
+  }
+}
+
+function prevQ() {
+  if (currentIndex > 0) { currentIndex--; renderSingle(); }
+}
+
+function nextQ() {
+  if (currentIndex < questions.length - 1) { currentIndex++; renderSingle(); }
+}
+
+function jumpTo(idx) {
+  currentIndex = parseInt(idx, 10);
+  renderSingle();
+}
+
+function setMode(newMode) {
+  mode = newMode;
+  document.getElementById('tabSingle').classList.toggle('active', mode === 'single');
+  document.getElementById('tabAll').classList.toggle('active', mode === 'all');
+  if (mode === 'single') {
+    document.getElementById('singleView').classList.remove('hidden');
+    document.getElementById('allView').classList.remove('active');
+    renderSingle();
+  } else {
+    document.getElementById('singleView').classList.add('hidden');
+    document.getElementById('allView').classList.add('active');
+    renderAll();
+  }
+}
+
+function shuffleQuestions() {
+  for (let i = questions.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [questions[i], questions[j]] = [questions[j], questions[i]];
+  }
+  currentIndex = 0;
+  if (mode === 'single') renderSingle();
+  else renderAll();
+}
+
+function resetQuiz() {
+  questions.forEach(q => q.userChoice = null);
+  currentIndex = 0;
+  if (mode === 'single') renderSingle();
+  else renderAll();
+}
+
+document.addEventListener('keydown', (e) => {
+  if (mode !== 'single') return;
+  if (e.key === 'ArrowRight') nextQ();
+  if (e.key === 'ArrowLeft') prevQ();
+});
+
+renderSingle();
+</script>
+</body>
+</html>
